@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>North &amp; Co. CRM</title>
+<meta name="theme-color" content="#f5f5f7">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>header{padding-top:calc(10px + env(safe-area-inset-top))}.fab{margin-bottom:env(safe-area-inset-bottom)}</style>
+<script>window.CRM_API = "https://script.google.com/macros/s/AKfycbzY9y4cPF3JpQ1V92Tn0mnjXw52qWLRKq5dqxK6ll_aL-APtYehqR2SMXCo4zCiQW3b/exec";</script>
+<style>
+:root{--bg:#f5f5f7;--card:#fff;--ink:#1d1d1f;--ink2:#424245;--mute:#86868b;--line:#e5e5ea;--fill:#ececf0;--blue:#0071e3;--red:#ff3b30;--green:#28a745;--r:14px}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg)}
+body{font:15px/1.42 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+#bar{position:fixed;top:0;left:0;height:2px;width:0;background:var(--blue);z-index:90;transition:width .3s,opacity .3s;opacity:0}
+#bar.on{width:70%;opacity:1}
+/* login */
+#login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+.login-box{width:100%;max-width:340px;text-align:center}
+.logo{font-weight:700;font-size:30px;letter-spacing:-.03em}
+.tagline{color:var(--mute);margin:6px 0 28px}
+.login-box .in{width:100%;border:1px solid var(--line);background:#fff;border-radius:12px;padding:13px 14px;margin-bottom:10px;outline:none;font-size:16px}
+.login-box .in:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(0,113,227,.15)}
+.btn{border:0;border-radius:12px;padding:12px 18px;background:var(--blue);color:#fff;font-weight:600;font-size:15px}
+.btn:disabled{opacity:.55}
+.btn.full{width:100%}
+.btn.gray{background:var(--fill);color:var(--ink)}
+.btn.red{background:#fff0ef;color:var(--red)}
+.link{background:none;border:0;color:var(--blue);font-size:15px;padding:6px 4px}
+.link.red{color:var(--red)}
+.err{color:var(--red);font-size:13px;min-height:18px;margin-top:8px}
+/* header */
+header{position:sticky;top:0;z-index:10;background:rgba(245,245,247,.86);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);padding:10px 16px 10px;border-bottom:1px solid rgba(0,0,0,.05)}
+.top{display:flex;align-items:center;gap:6px}
+.top .logo{font-size:19px;flex:1}
+.who{font-size:13px;color:var(--mute);margin-right:4px}
+.tools{display:flex;gap:8px;margin-top:10px;align-items:center}
+.seg{display:flex;background:var(--fill);border-radius:10px;padding:2px;flex-shrink:0}
+.seg button{border:0;background:none;padding:6px 12px;border-radius:8px;font-size:13px;font-weight:500;color:var(--ink2);white-space:nowrap}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.search{flex:1;min-width:0;border:0;background:var(--fill);border-radius:10px;padding:8px 12px;outline:none;font-size:15px}
+select.pill{border:0;background:var(--fill);border-radius:10px;padding:8px 8px;font-size:13px;max-width:130px}
+.badge{display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;line-height:18px;margin-left:4px;font-weight:600}
+/* stats */
+.stats{display:flex;gap:10px;padding:14px 16px 4px;overflow-x:auto;scrollbar-width:none}
+.stats::-webkit-scrollbar{display:none}
+.stat{flex:1 0 120px;background:#fff;border-radius:var(--r);padding:12px 14px;border:0;text-align:left;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.stat b{display:block;font-size:24px;font-weight:700;letter-spacing:-.02em}
+.stat span{font-size:12px;color:var(--mute)}
+.stat.alert b{color:var(--red)}
+/* board */
+#board{display:flex;gap:12px;overflow-x:auto;padding:12px 16px 120px;align-items:flex-start;scroll-snap-type:x proximity}
+.col{flex:0 0 272px;background:var(--fill);border-radius:18px;padding:10px;scroll-snap-align:start;transition:background .15s,box-shadow .15s;min-height:120px}
+.col.over{background:#dceafc;box-shadow:inset 0 0 0 2px var(--blue)}
+.col h3{font-size:13px;font-weight:600;display:flex;align-items:center;gap:7px;padding:2px 4px 10px;color:var(--ink2)}
+.col h3 i{font-style:normal;color:var(--mute);font-weight:500;margin-left:auto}
+.dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.card{background:#fff;border-radius:12px;padding:11px 12px;margin-bottom:8px;box-shadow:0 1px 2px rgba(0,0,0,.06);cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:transform .1s}
+.card:active{transform:scale(.985)}
+.card .t{display:flex;align-items:baseline;gap:8px}
+.card b{flex:1;font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ago{font-size:11px;color:var(--mute);flex-shrink:0}
+.m{font-size:12px;color:var(--mute);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tags{display:flex;gap:5px;margin-top:7px;flex-wrap:wrap}
+.tags:empty{display:none}
+.tag{font-size:11px;padding:2px 7px;border-radius:6px;background:#f2f2f5;color:var(--ink2);font-weight:500}
+.tag.due{background:#ffe9e7;color:#d70015}
+.tag.today{background:#fff3dc;color:#a35200}
+.tag.own{background:#eef4ff;color:#0058b0}
+.card.dragging{opacity:.25}
+.ghost{position:fixed;left:0;top:0;pointer-events:none;z-index:80;box-shadow:0 18px 40px rgba(0,0,0,.2);margin:0}
+.empty{font-size:12px;color:var(--mute);text-align:center;padding:18px 6px}
+.hero{background:#fff;border-radius:12px;padding:16px 12px;text-align:center;font-size:13px;color:var(--ink2)}
+.hero b{display:block;font-size:15px;margin-bottom:4px;color:var(--ink)}
+/* follow-ups */
+#follow{padding:6px 16px 120px;max-width:760px}
+.sec{font-size:12px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;margin:18px 4px 8px}
+.row{background:#fff;border-radius:var(--r);padding:12px 12px 12px 14px;margin-bottom:8px;display:flex;align-items:center;gap:10px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.row .grow{flex:1;min-width:0;cursor:pointer}
+.row .grow b{font-weight:600}
+.acts{display:flex;gap:6px;align-items:center;flex-shrink:0}
+.ic{width:36px;height:36px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:#f2f2f5;text-decoration:none;font-size:15px;border:0;color:var(--ink)}
+.snz{border:0;background:#f2f2f5;border-radius:16px;padding:7px 10px;font-size:12px;font-weight:600;color:var(--ink2)}
+.snz.done{background:#e7f6ea;color:#1a7f37}
+/* floating buttons */
+.fab{position:fixed;z-index:20;border:0;border-radius:50%;box-shadow:0 8px 24px rgba(0,0,0,.18);color:#fff;display:flex;align-items:center;justify-content:center}
+#fabMic{right:20px;bottom:24px;width:62px;height:62px;background:var(--blue);font-size:26px}
+#fabAdd{right:94px;bottom:31px;width:48px;height:48px;background:var(--ink);font-size:26px;font-weight:300}
+/* sheet */
+#shade{position:fixed;inset:0;background:rgba(0,0,0,.32);z-index:30;display:flex;align-items:flex-end;justify-content:center;animation:fade .18s}
+@keyframes fade{from{opacity:0}}
+@keyframes up{from{transform:translateY(24px);opacity:.6}}
+.sheet{background:var(--bg);width:100%;max-width:580px;max-height:94vh;overflow:auto;border-radius:16px 16px 0 0;animation:up .22s ease-out;-webkit-overflow-scrolling:touch}
+@media(min-width:700px){#shade{align-items:center}.sheet{border-radius:16px;max-height:90vh}}
+.bar{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:rgba(245,245,247,.92);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid rgba(0,0,0,.06)}
+.bar h2{font-size:16px;font-weight:600;flex:1;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 8px}
+.bar .link{min-width:72px}
+.bar .link.save{font-weight:600;text-align:right}
+.body{padding:14px 14px 28px}
+.voice{background:#fff;border-radius:var(--r);padding:12px;margin-bottom:14px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.vrow{display:flex;gap:10px;align-items:flex-start}
+.voice textarea{flex:1;border:0;background:transparent;resize:none;outline:none;min-height:44px;font-size:15px}
+.mic{flex-shrink:0;width:44px;height:44px;border-radius:50%;border:0;background:var(--blue);color:#fff;font-size:19px}
+.mic.rec{background:var(--red);animation:pulse 1.1s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(255,59,48,.18)}}
+.vhint{font-size:12px;color:var(--mute);margin-top:6px}
+.vhint b{color:var(--ink2)}
+.detect{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.detect:empty{display:none}
+.detect span{font-size:11px;background:#e7f6ea;color:#1a7f37;border-radius:6px;padding:2px 7px;font-weight:600}
+.quick{display:flex;gap:8px;margin-bottom:14px}
+.quick a{flex:1;text-align:center;text-decoration:none;background:#fff;border-radius:12px;padding:10px;color:var(--blue);font-size:14px;font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.chip{border:0;background:#fff;border-radius:16px;padding:7px 12px;font-size:13px;font-weight:500;box-shadow:0 1px 2px rgba(0,0,0,.06);display:inline-flex;align-items:center;gap:6px}
+.chip.on{background:var(--ink);color:#fff}
+.glabel{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;margin:4px 6px 6px}
+.group{background:#fff;border-radius:var(--r);margin-bottom:16px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.f{display:flex;align-items:center;min-height:46px;padding:0 14px;border-bottom:1px solid var(--line);gap:10px}
+.f:last-child{border-bottom:0}
+.f label{width:118px;flex-shrink:0;font-size:15px;color:var(--ink)}
+.f input,.f select{flex:1;min-width:0;border:0;outline:none;background:transparent;font-size:15px;padding:12px 0;text-align:right;color:var(--ink2)}
+.f input::placeholder{color:#c7c7cc}
+.f select{-webkit-appearance:none;appearance:none;text-align-last:right;padding-right:16px;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='8' height='12' viewBox='0 0 8 12'><path d='M1 1l5 5-5 5' fill='none' stroke='%23c7c7cc' stroke-width='2'/></svg>") no-repeat right center}
+.f.ta{display:block;padding:10px 14px}
+.f.ta textarea{width:100%;border:0;outline:none;resize:vertical;min-height:60px;font-size:15px;background:transparent}
+.dq{display:flex;gap:6px;padding:10px 14px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.dq button{border:0;background:#f2f2f5;border-radius:14px;padding:6px 11px;font-size:12px;font-weight:600;color:var(--ink2)}
+.notes{padding:4px 14px 8px}
+.note{padding:9px 0;border-bottom:1px solid var(--line);font-size:14px;white-space:pre-wrap}
+.note:last-child{border-bottom:0}
+.note i{font-style:normal;color:var(--mute);font-size:12px;display:block}
+.banner{background:#fff8e6;border-radius:12px;padding:12px;margin-bottom:14px;font-size:14px}
+.banner .acts{margin-top:10px;gap:8px}
+.meta{font-size:12px;color:var(--mute);text-align:center;margin:6px 0 14px}
+.danger{display:block;width:100%;background:#fff;border:0;border-radius:var(--r);padding:13px;color:var(--red);font-size:15px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.danger.armed{background:var(--red);color:#fff;font-weight:600}
+.trow{display:flex;align-items:center;padding:11px 14px;border-bottom:1px solid var(--line);gap:10px}
+.trow:last-child{border-bottom:0}
+.trow .grow{flex:1;min-width:0;cursor:pointer}
+.av{width:34px;height:34px;border-radius:50%;background:#e8eefc;color:#0058b0;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:13px;flex-shrink:0}
+.x{border:0;background:#f2f2f5;border-radius:14px;padding:6px 10px;font-size:12px;font-weight:600;color:var(--ink2)}
+.x.armed{background:var(--red);color:#fff}
+#toast{position:fixed;left:50%;bottom:104px;transform:translateX(-50%);background:rgba(29,29,31,.94);color:#fff;padding:11px 16px;border-radius:14px;font-size:14px;z-index:95;max-width:92vw;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+#toast.err{background:#d70015}
+.vbig{width:100%;min-height:150px;border:0;outline:none;resize:none;font-size:19px;line-height:1.4;background:#fff;border-radius:var(--r);padding:16px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.steps{background:#fff;border-radius:var(--r);padding:12px 14px;margin:12px 0;font-size:14px;color:var(--ink2);box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.steps b{color:var(--ink)}
+.steps .s{display:flex;gap:10px;align-items:center;padding:4px 0}
+.steps .n{width:22px;height:22px;border-radius:50%;background:var(--blue);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.match{font-size:14px;font-weight:600;margin:4px 4px 8px;color:var(--ink2)}
+.match.up{color:#0058b0}
+.prev{background:#fff;border-radius:var(--r);overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.prev .f{min-height:40px}
+.prev .f span{flex:1;text-align:right;color:var(--ink2);font-size:15px}
+.vact{display:flex;gap:8px;margin-top:14px}
+.vact .btn{flex:1}
+.vstage{display:flex;flex-direction:column;align-items:center;padding:8px 0 14px}
+.bigmic{width:96px;height:96px;border-radius:50%;border:0;background:var(--blue);color:#fff;font-size:38px;box-shadow:0 10px 30px rgba(0,113,227,.35);transition:transform .15s,background .2s;-webkit-user-select:none;user-select:none}
+.bigmic:active{transform:scale(.94)}
+.bigmic.rec{background:var(--red);animation:ring 1.4s infinite}
+@keyframes ring{0%{box-shadow:0 0 0 0 rgba(255,59,48,.45)}70%{box-shadow:0 0 0 24px rgba(255,59,48,0)}100%{box-shadow:0 0 0 0 rgba(255,59,48,0)}}
+.vstatus{margin-top:12px;font-size:15px;font-weight:600;color:var(--ink2);text-align:center;max-width:360px;min-height:22px}
+.vstatus b{font-weight:700}
+.vbig.sm{min-height:96px;font-size:17px}
+.tip{font-size:13px;color:var(--mute);margin:10px 4px 12px}
+.tip b{color:var(--ink2);font-weight:500}
+#newApp{margin:12px 16px 0;background:#eef4ff;border-radius:12px;padding:10px 14px;font-size:14px;color:#0058b0;display:flex;gap:10px;align-items:center}
+#newApp a{margin-left:auto;font-weight:600;color:#fff;background:var(--blue);border-radius:10px;padding:7px 12px;text-decoration:none;white-space:nowrap}
+@media(max-width:600px){.col{flex-basis:84vw}.who{display:none}.tools{flex-wrap:wrap}.search{order:3;flex-basis:100%}}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+
+<div id="login" class="hidden">
+  <div class="login-box">
+    <div class="logo">North &amp; Co.</div>
+    <div class="tagline">Sign in to your CRM</div>
+    <input class="in" id="lEmail" type="email" placeholder="Gmail" autocomplete="email" autocapitalize="off">
+    <input class="in" id="lPin" type="password" inputmode="numeric" placeholder="PIN" autocomplete="current-password">
+    <button class="btn full" id="lBtn">Sign in</button>
+    <div class="err" id="lErr"></div>
+  </div>
+</div>
+
+<div id="app" class="hidden">
+  <header>
+    <div class="top">
+      <div class="logo">North &amp; Co.</div>
+      <span class="who" id="who"></span>
+      <button class="link hidden" id="teamBtn">Team</button>
+      <button class="link" id="refresh" title="Refresh">↻</button>
+      <button class="link" id="logout">Sign out</button>
+    </div>
+    <div class="tools">
+      <div class="seg"><button data-v="board" class="on">Pipeline</button><button data-v="follow">Follow-ups<span id="dueN"></span></button></div>
+      <input class="search" id="q" type="search" placeholder="Search name, phone, project">
+      <select class="pill hidden" id="ownerF"></select>
+    </div>
+  </header>
+  <div id="newApp" class="hidden"></div>
+  <div class="stats" id="stats"></div>
+  <div id="board"></div>
+  <div id="follow" class="hidden"></div>
+  <button class="fab" id="fabAdd" title="New lead (N)">+</button>
+  <button class="fab" id="fabMic" title="Voice">🎙</button>
+</div>
+
+<div id="shade" class="hidden"><div class="sheet" id="sheet"></div></div>
+<div id="toast" class="hidden"></div>
+
+<script>
+/* ================= Settings you can edit ================= */
+var PROJECTS = {
+  'Elan The Presidential': ['elan', 'presidential'],
+  'Godrej Meridien': ['godrej', 'meridien', 'meridian'],
+  'Sobha City': ['sobha city', 'suba city'],
+  'Sobha Aranya': ['aranya'],
+  'Experion Windchants': ['windchants', 'windchant'],
+  'Experion 88A': ['experion 88a', '88a'],
+  'Oryza': ['oryza', 'origen'],
+  'Krisumi Waterfall': ['krisumi'],
+  'Max Estates': ['max estate', 'max estates'],
+  'Conscient': ['conscient'],
+  'Adani 36A': ['adani'],
+  'Ashiana Amarah': ['ashiana', 'amarah'],
+  'Belaperla': ['belaperla', 'bella perla'],
+  'Vatika Sovereign Next': ['sovereign', 'vatika'],
+  'DLF Camellias': ['camellias'],
+  'L&T Realty': ['l&t', 'l and t', 'lnt']
+};
+var CONFIGS = ['', 'Studio', '1 BHK', '2 BHK', '3 BHK', '4 BHK', '5 BHK', 'Penthouse', 'Villa', 'Plot', 'Builder Floor', 'Commercial'];
+var SOURCES = ['', 'Instagram', 'Referral', 'Walk-in', 'Website', 'Property portal', 'Cold call', 'Channel partner', 'Other'];
+var APP_URL = ''; // set to the standalone app's link (one-tap mic) once it is hosted
+var STAGE_COLORS = {'New Lead':'#8e8e93','Contacted':'#0a84ff','Site Visit':'#ff9f0a','Negotiation':'#bf5af2','Booked':'#30d158','Lost':'#ff453a'};
+
+/* ================= State & helpers ================= */
+var S = {token:null, user:null, stages:[], leads:[], team:[], view:'board', q:'', owner:''};
+var cur = null, dirty = false, sheetKind = null, pending = 0;
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+var memStore = {};
+var store = {
+  get: function(k){ try { return localStorage.getItem(k); } catch(e){ return memStore[k] || null; } },
+  set: function(k, v){ try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch(e){ if (v == null) delete memStore[k]; else memStore[k] = v; } }
+};
+function toast(m, isErr, ms){
+  var t = $('toast'); t.textContent = m; t.className = isErr ? 'err' : '';
+  clearTimeout(t._t); t._t = setTimeout(function(){ t.className = 'hidden'; }, ms || (isErr ? 4200 : 2400));
+}
+function busy(d){ pending = Math.max(0, pending + d); $('bar').className = pending ? 'on' : ''; }
+function normErr(e){
+  var m = String(e && e.message || e).replace(/^(Exception|Error):\s*/, '');
+  if (m.indexOf('SESSION_EXPIRED') >= 0) { signOutLocal(); return new Error('Your session ended. Please sign in again.'); }
+  if (/NetworkError|network|Failed to fetch|Load failed|timed out/i.test(m)) m = 'No connection. Check your internet and try again.';
+  return new Error(m);
+}
+function api(fn){
+  var args = Array.prototype.slice.call(arguments, 1), done = false;
+  function fin(){ if (!done) { done = true; busy(-1); } }
+  busy(1);
+  if (window.CRM_API) {
+    var ctl = window.AbortController ? new AbortController() : null, tm = setTimeout(function(){ if (ctl) ctl.abort(); }, 30000);
+    return fetch(window.CRM_API, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({fn: fn, args: args}), redirect: 'follow', cache: 'no-store', signal: ctl ? ctl.signal : undefined})
+      .then(function(r){ if (!r.ok) throw new Error('Server error ' + r.status + '. Try again.'); return r.json(); })
+      .then(function(d){ clearTimeout(tm); fin(); if (d && d.ok) return d.val; throw normErr(new Error((d && d.err) || 'Something went wrong')); },
+            function(e){ clearTimeout(tm); fin(); throw normErr(e && e.name === 'AbortError' ? new Error('timed out') : e); });
+  }
+  return new Promise(function(res, rej){
+    var runner = google.script.run.withSuccessHandler(function(r){ fin(); res(r); }).withFailureHandler(function(e){ fin(); rej(normErr(e)); });
+    if (typeof runner[fn] !== 'function') { fin(); rej(new Error('The app was updated. Please reload the page.')); return; }
+    runner[fn].apply(runner, args);
+  });
+}
+function pad(n){ return (n < 10 ? '0' : '') + n; }
+function ymd(d){ return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+function today(){ return ymd(new Date()); }
+function addDays(n){ var d = new Date(); d.setDate(d.getDate() + n); return ymd(d); }
+function niceDate(s){
+  if (!s) return '';
+  if (s === today()) return 'Today';
+  if (s === addDays(1)) return 'Tomorrow';
+  if (s === addDays(-1)) return 'Yesterday';
+  var d = new Date(s + 'T00:00');
+  return isNaN(d) ? s : d.toLocaleDateString('en-IN', {day:'numeric', month:'short'});
+}
+function ago(s){
+  if (!s) return '';
+  var d = new Date(s.replace(' ', 'T')); if (isNaN(d)) return '';
+  var m = Math.round((Date.now() - d) / 60000);
+  if (m < 1) return 'now'; if (m < 60) return m + 'm'; var h = Math.round(m / 60); if (h < 24) return h + 'h';
+  var dd = Math.round(h / 24); return dd < 30 ? dd + 'd' : Math.round(dd / 30) + 'mo';
+}
+function digits(p){ return String(p || '').replace(/\D/g, ''); }
+function waNum(p){ return p.length === 10 ? '91' + p : p; }
+function teamName(e){ for (var i = 0; i < S.team.length; i++) if (S.team[i].email === e) return S.team[i].name; return e || ''; }
+function initials(n){ return String(n || '?').split(/\s+/).map(function(w){ return w.charAt(0); }).join('').slice(0, 2).toUpperCase(); }
+function titleCase(s){ return s.replace(/\b[a-z]/g, function(c){ return c.toUpperCase(); }); }
+function norm(s){ return String(s || '').toLowerCase().replace(/[^a-z0-9& ]/g, ' ').replace(/\s+/g, ' ').trim(); }
+function isAdmin(){ return S.user && S.user.role === 'admin'; }
+function active(l){ return l.stage !== 'Booked' && l.stage !== 'Lost'; }
+function stamp(){ return new Date().toLocaleDateString('en-IN', {day:'numeric', month:'short'}); }
+
+/* ================= Auth ================= */
+function boot(){
+  S.token = store.get('crm_token');
+  if (!S.token) { showLogin(); return; }
+  load().then(showApp).catch(function(){ showLogin(); });
+}
+function showLogin(){ $('login').classList.remove('hidden'); $('app').classList.add('hidden'); setTimeout(function(){ $('lEmail').focus(); }, 50); }
+function showApp(){
+  $('login').classList.add('hidden'); $('app').classList.remove('hidden');
+  if (inFrame && APP_URL) { var n = $('newApp'); n.innerHTML = '<span>🎙 One-tap voice works in the new app</span><a href="' + esc(APP_URL) + '" target="_blank">Open</a>'; n.classList.remove('hidden'); }
+}
+function signOutLocal(){ store.set('crm_token', null); S.token = null; S.leads = []; closeSheet(true); showLogin(); }
+function doLogin(){
+  var b = $('lBtn'); if (b.disabled) return;
+  $('lErr').textContent = '';
+  var email = $('lEmail').value.trim(), pin = $('lPin').value.trim();
+  if (!email || !pin) { $('lErr').textContent = 'Enter your Gmail and PIN'; return; }
+  b.disabled = true; b.textContent = 'Signing in…';
+  api('login', email, pin).then(function(r){
+    S.token = r.token; store.set('crm_token', r.token); $('lPin').value = '';
+    return load().then(showApp);
+  }).catch(function(e){ $('lErr').textContent = e.message; }).then(function(){ b.disabled = false; b.textContent = 'Sign in'; });
+}
+$('lBtn').onclick = doLogin;
+$('lPin').onkeydown = function(e){ if (e.key === 'Enter') doLogin(); };
+$('lEmail').onkeydown = function(e){ if (e.key === 'Enter') $('lPin').focus(); };
+$('logout').onclick = function(){ var t = S.token; api('logout', t).catch(function(){}); signOutLocal(); };
+
+function load(){
+  return api('getData', S.token).then(function(d){
+    S.user = d.user; S.stages = d.stages; S.leads = d.leads; S.team = d.team;
+    $('who').textContent = d.user.name + (isAdmin() ? ' · Admin' : '');
+    $('teamBtn').classList.toggle('hidden', !isAdmin());
+    var f = $('ownerF');
+    f.classList.toggle('hidden', !isAdmin());
+    if (isAdmin()) {
+      f.innerHTML = '<option value="">Everyone</option>' + d.team.map(function(t){ return '<option value="' + esc(t.email) + '">' + esc(t.name) + '</option>'; }).join('');
+      if (!d.team.some(function(t){ return t.email === S.owner; })) S.owner = '';
+      f.value = S.owner;
+    }
+    render();
+  });
+}
+
+/* ================= Render ================= */
+function visible(){
+  var q = norm(S.q), qd = digits(S.q);
+  return S.leads.filter(function(l){
+    if (S.owner && l.owner !== S.owner) return false;
+    if (!q) return true;
+    var hay = norm([l.name, l.project, l.organization, l.location, l.config, l.notes].join(' '));
+    return hay.indexOf(q) >= 0 || (qd.length >= 3 && digits(l.phone).indexOf(qd) >= 0);
+  });
+}
+function render(){ renderStats(); renderBoard(); renderFollow(); }
+function renderStats(){
+  var v = visible(), t = today(), act = v.filter(active);
+  var due = act.filter(function(l){ return l.followUp && l.followUp <= t; }).length;
+  var visits = v.filter(function(l){ return l.stage === 'Site Visit'; }).length;
+  var booked = v.filter(function(l){ return l.stage === 'Booked'; }).length;
+  $('stats').innerHTML =
+    '<button class="stat" data-go="board"><b>' + act.length + '</b><span>Active leads</span></button>' +
+    '<button class="stat' + (due ? ' alert' : '') + '" data-go="follow"><b>' + due + '</b><span>Follow-ups due</span></button>' +
+    '<button class="stat" data-go="board"><b>' + visits + '</b><span>At site visit</span></button>' +
+    '<button class="stat" data-go="board"><b>' + booked + '</b><span>Booked</span></button>';
+  $('dueN').innerHTML = due ? '<span class="badge">' + due + '</span>' : '';
+}
+$('stats').onclick = function(e){ var b = e.target.closest('[data-go]'); if (b) setView(b.getAttribute('data-go')); };
+function dueTag(l){
+  if (!l.followUp || !active(l)) return '';
+  var t = today(), c = l.followUp < t ? 'due' : (l.followUp === t ? 'today' : '');
+  return '<span class="tag ' + c + '">↻ ' + esc(niceDate(l.followUp)) + '</span>';
+}
+function cardHTML(l){
+  var m = [l.project, l.config].filter(Boolean).join(' · ') || l.location || (l.phone ? l.phone : '');
+  return '<div class="card" data-id="' + esc(l.id) + '"><div class="t"><b>' + esc(l.name) + '</b><span class="ago">' + esc(ago(l.updated)) + '</span></div>' +
+    (m ? '<div class="m">' + esc(m) + '</div>' : '') +
+    '<div class="tags">' + (l.budget ? '<span class="tag">₹ ' + esc(l.budget) + '</span>' : '') + dueTag(l) +
+    (isAdmin() && !S.owner ? '<span class="tag own">' + esc(teamName(l.owner).split(' ')[0]) + '</span>' : '') + '</div></div>';
+}
+function sortLeads(a, b){
+  var t = today();
+  var ad = a.followUp && a.followUp <= t ? 0 : 1, bd = b.followUp && b.followUp <= t ? 0 : 1;
+  if (ad !== bd) return ad - bd;
+  return (b.updated || '').localeCompare(a.updated || '');
+}
+function renderBoard(){
+  var v = visible(), total = S.leads.length;
+  $('board').innerHTML = S.stages.map(function(st, i){
+    var ls = v.filter(function(l){ return l.stage === st; }).sort(sortLeads);
+    var body = ls.map(cardHTML).join('');
+    if (!body) body = (i === 0 && !total) ? '<div class="hero"><b>No leads yet</b>Tap 🎙 and say the client\'s details, or tap + to type them.</div>' : '<div class="empty">' + (S.q ? 'No matches' : 'Drag leads here') + '</div>';
+    return '<div class="col" data-stage="' + esc(st) + '"><h3><span class="dot" style="background:' + (STAGE_COLORS[st] || '#999') + '"></span>' + esc(st) + '<i>' + ls.length + '</i></h3>' + body + '</div>';
+  }).join('');
+  var cards = $('board').querySelectorAll('.card');
+  for (var i = 0; i < cards.length; i++) {
+    (function(c){
+      c.addEventListener('pointerdown', function(ev){ startDrag(ev, c); });
+      c.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+    })(cards[i]);
+  }
+}
+function rowHTML(l){
+  var p = digits(l.phone);
+  return '<div class="row"><div class="grow" data-open="' + esc(l.id) + '"><b>' + esc(l.name) + '</b><div class="m">' +
+    esc([niceDate(l.followUp), l.stage, l.project, isAdmin() ? teamName(l.owner) : ''].filter(Boolean).join(' · ')) + '</div></div>' +
+    '<div class="acts">' + (p ? '<a class="ic" href="tel:' + p + '" title="Call">📞</a><a class="ic" target="_blank" href="https://wa.me/' + waNum(p) + '" title="WhatsApp">💬</a>' : '') +
+    '<button class="snz" data-snooze="' + esc(l.id) + '" data-d="1" title="Move to tomorrow">+1d</button>' +
+    '<button class="snz" data-snooze="' + esc(l.id) + '" data-d="3" title="Move by 3 days">+3d</button>' +
+    '<button class="snz done" data-snooze="' + esc(l.id) + '" data-d="0" title="Done — clear follow-up">✓</button></div></div>';
+}
+function renderFollow(){
+  var t = today(), wk = addDays(7);
+  var act = visible().filter(function(l){ return l.followUp && active(l); }).sort(function(a, b){ return a.followUp.localeCompare(b.followUp); });
+  var none = visible().filter(function(l){ return !l.followUp && active(l); });
+  var groups = [['Overdue', act.filter(function(l){ return l.followUp < t; })], ['Today', act.filter(function(l){ return l.followUp === t; })], ['Next 7 days', act.filter(function(l){ return l.followUp > t && l.followUp <= wk; })], ['Later', act.filter(function(l){ return l.followUp > wk; })]];
+  var html = groups.map(function(g){ return g[1].length ? '<div class="sec">' + g[0] + ' · ' + g[1].length + '</div>' + g[1].map(rowHTML).join('') : ''; }).join('');
+  if (none.length) html += '<div class="sec">No follow-up set · ' + none.length + '</div>' + none.map(function(l){
+    return '<div class="row"><div class="grow" data-open="' + esc(l.id) + '"><b>' + esc(l.name) + '</b><div class="m">' + esc([l.stage, l.project].filter(Boolean).join(' · ')) + '</div></div><div class="acts"><button class="snz" data-snooze="' + esc(l.id) + '" data-d="1">Tomorrow</button></div></div>';
+  }).join('');
+  $('follow').innerHTML = html || '<div class="empty" style="padding:48px 0">All caught up 🎉</div>';
+}
+$('follow').onclick = function(e){
+  var s = e.target.closest('[data-snooze]');
+  if (s) { snooze(s.getAttribute('data-snooze'), +s.getAttribute('data-d'), s); return; }
+  var o = e.target.closest('[data-open]'); if (o) openLead(o.getAttribute('data-open'));
+};
+function snooze(id, d, btn){
+  var l = find(id); if (!l) return;
+  var prev = l.followUp, next = d ? addDays(d) : '';
+  if (btn) btn.disabled = true;
+  l.followUp = next; render();
+  api('saveLead', S.token, {id: id, followUp: next}).then(function(r){ replaceLead(r); render(); toast(d ? l.name + ' → ' + niceDate(next) : 'Done ✓ ' + l.name); })
+    .catch(function(e){ l.followUp = prev; render(); toast(e.message, true); });
+}
+function find(id){ for (var i = 0; i < S.leads.length; i++) if (S.leads[i].id === id) return S.leads[i]; return null; }
+function replaceLead(r){
+  var i = -1; for (var j = 0; j < S.leads.length; j++) if (S.leads[j].id === r.id) i = j;
+  if (!isAdmin() && r.owner !== S.user.email) { if (i >= 0) S.leads.splice(i, 1); return; }
+  if (i >= 0) S.leads[i] = r; else S.leads.push(r);
+}
+function setView(v){
+  S.view = v;
+  var bs = document.querySelectorAll('.seg button');
+  for (var i = 0; i < bs.length; i++) bs[i].classList.toggle('on', bs[i].getAttribute('data-v') === v);
+  $('board').classList.toggle('hidden', v !== 'board');
+  $('follow').classList.toggle('hidden', v !== 'follow');
+}
+
+/* ================= Drag & drop (mouse + touch long-press) ================= */
+var dragging = false;
+document.addEventListener('touchmove', function(e){ if (dragging) e.preventDefault(); }, {passive:false});
+function startDrag(e, card){
+  if (e.pointerType === 'mouse' && e.button !== 0) return;
+  var id = card.getAttribute('data-id'), touch = e.pointerType !== 'mouse', sx = e.clientX, sy = e.clientY;
+  var r = card.getBoundingClientRect(), ox = sx - r.left, oy = sy - r.top;
+  var x = sx, y = sy, started = false, cancelled = false, ghost = null, over = null, timer = null;
+  function place(){
+    ghost.style.transform = 'translate(' + (x - ox) + 'px,' + (y - oy) + 'px) rotate(2deg)';
+    var el = document.elementFromPoint(x, y), col = el && el.closest('.col');
+    if (col !== over) { if (over) over.classList.remove('over'); over = col; if (over) over.classList.add('over'); }
+    var b = $('board'), br = b.getBoundingClientRect();
+    if (x < br.left + 40) b.scrollLeft -= 14; else if (x > br.right - 40) b.scrollLeft += 14;
+  }
+  function begin(){
+    started = dragging = true;
+    ghost = card.cloneNode(true); ghost.classList.add('ghost'); ghost.style.width = r.width + 'px';
+    document.body.appendChild(ghost); card.classList.add('dragging');
+    if (touch && navigator.vibrate) navigator.vibrate(12);
+    place();
+  }
+  function finish(drop){
+    clearTimeout(timer);
+    window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', cancel);
+    if (started) {
+      dragging = false; ghost.remove(); card.classList.remove('dragging'); if (over) over.classList.remove('over');
+      if (drop && over && over.getAttribute('data-stage')) moveLead(id, over.getAttribute('data-stage'));
+    }
+  }
+  if (touch) timer = setTimeout(function(){ if (!cancelled) begin(); }, 280);
+  function mv(ev){
+    x = ev.clientX; y = ev.clientY;
+    var d = Math.hypot(x - sx, y - sy);
+    if (!started) {
+      if (!touch && d > 6) begin();
+      else if (touch && d > 8) { cancelled = true; clearTimeout(timer); }
+      return;
+    }
+    place();
+  }
+  function up(){ var tap = !started && !cancelled && Math.hypot(x - sx, y - sy) < 8; finish(true); if (tap) openLead(id); }
+  function cancel(){ cancelled = true; finish(false); }
+  window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', cancel);
+}
+function moveLead(id, stage){
+  var l = find(id); if (!l || l.stage === stage) return;
+  var prev = l.stage; l.stage = stage; render();
+  api('moveLead', S.token, id, stage).then(function(r){ replaceLead(r); render(); toast(l.name + ' → ' + stage); })
+    .catch(function(e){ l.stage = prev; render(); toast(e.message, true); });
+}
+
+/* ================= Sheet (shared) ================= */
+function openShade(){ $('shade').classList.remove('hidden'); document.body.style.overflow = 'hidden'; }
+function closeSheet(force){
+  if (!force && dirty && sheetKind === 'lead') {
+    var c = $('cancelBtn');
+    if (c && !c.getAttribute('data-armed')) { c.setAttribute('data-armed', '1'); c.textContent = 'Discard?'; c.classList.add('red'); return; }
+  }
+  stopMic(); $('shade').classList.add('hidden'); document.body.style.overflow = '';
+  cur = null; dirty = false; sheetKind = null;
+}
+$('shade').onclick = function(e){ if (e.target.id === 'shade') closeSheet(); };
+
+/* ================= Lead sheet ================= */
+function openLead(id, voice){
+  var base = id ? find(id) : null;
+  if (id && !base) { toast('Lead not found. Refreshing…', true); load().catch(function(){}); return; }
+  cur = JSON.parse(JSON.stringify(base || {stage: S.stages[0] || 'New Lead', owner: S.user.email}));
+  dirty = false; sheetKind = 'lead';
+  renderLead();
+  openShade();
+  if (voice) micTap();
+  else if (!id) setTimeout(function(){ var n = $('f_name'); if (n && !('ontouchend' in document)) n.focus(); }, 60);
+}
+function opt(arr, v){
+  var h = arr.map(function(o){ return '<option value="' + esc(o) + '"' + (o === v ? ' selected' : '') + '>' + esc(o || '—') + '</option>'; }).join('');
+  if (v && arr.indexOf(v) < 0) h += '<option value="' + esc(v) + '" selected>' + esc(v) + '</option>';
+  return h;
+}
+function field(k, label, type, ph, extra){
+  return '<div class="f"><label for="f_' + k + '">' + label + '</label><input id="f_' + k + '" type="' + (type || 'text') + '" placeholder="' + esc(ph || '') + '" value="' + esc(cur[k] || '') + '"' + (extra || '') + '></div>';
+}
+function notesHTML(){
+  var lines = String(cur.notes || '').split('\n').filter(function(x){ return x.trim(); }).reverse();
+  if (!lines.length) return '';
+  return '<div class="notes">' + lines.map(function(n){
+    var m = n.match(/^(\d{1,2} [A-Za-z]{3,4}):\s*(.*)$/);
+    return '<div class="note">' + (m ? '<i>' + esc(m[1]) + '</i>' + esc(m[2]) : esc(n)) + '</div>';
+  }).join('') + '</div>';
+}
+function renderLead(){
+  var p = digits(cur.phone), isNew = !cur.id;
+  var canDelete = !isNew && (isAdmin() || cur.owner === S.user.email);
+  var hint = micHintText();
+  $('sheet').innerHTML =
+    '<div class="bar"><button class="link" id="cancelBtn">Cancel</button><h2 id="sTitle">' + esc(isNew ? 'New lead' : cur.name) + '</h2><button class="link save" id="saveBtn">Save</button></div>' +
+    '<div class="body">' +
+      '<div id="dupBox"></div>' +
+      '<div class="voice"><div class="vrow"><textarea id="vt" rows="2" placeholder="Speak or type an update — e.g. Rahul Sharma, 98xxx xxxxx, 3 BHK in Elan Presidential, budget 4 crore, site visit Saturday"></textarea><button class="mic" id="vMic" title="Voice">🎙</button></div>' +
+      '<div class="vhint" id="vhint">' + hint + '</div><div class="detect" id="vdetect"></div></div>' +
+      (p ? '<div class="quick"><a href="tel:' + p + '">📞 Call</a><a target="_blank" href="https://wa.me/' + waNum(p) + '">💬 WhatsApp</a></div>' : '') +
+      '<div class="chips" id="stageChips">' + S.stages.map(function(s){ return '<button type="button" class="chip' + (s === cur.stage ? ' on' : '') + '" data-st="' + esc(s) + '"><span class="dot" style="background:' + (STAGE_COLORS[s] || '#999') + '"></span>' + esc(s) + '</button>'; }).join('') + '</div>' +
+      '<div class="glabel">Client</div><div class="group">' +
+        field('name', 'Name', 'text', 'Required', ' autocomplete="off"') +
+        field('phone', 'Phone', 'tel', '10-digit mobile', ' inputmode="tel"') +
+        field('location', 'Lives in', 'text', 'e.g. Sector 57') +
+        field('organization', 'Organization', 'text', 'Company') +
+      '</div>' +
+      '<div class="glabel">Requirement</div><div class="group">' +
+        field('project', 'Project', 'text', 'Any project', ' list="projList"') +
+        '<div class="f"><label for="f_config">Configuration</label><select id="f_config">' + opt(CONFIGS, cur.config || '') + '</select></div>' +
+        field('budget', 'Budget', 'text', 'e.g. 3.5 Cr') +
+        '<div class="f"><label for="f_source">Source</label><select id="f_source">' + opt(SOURCES, cur.source || '') + '</select></div>' +
+      '</div>' +
+      '<div class="glabel">Next follow-up</div><div class="group">' +
+        '<div class="dq" id="dq"><button data-dq="0">Today</button><button data-dq="1">Tomorrow</button><button data-dq="3">In 3 days</button><button data-dq="7">Next week</button><button data-dq="-1">Clear</button></div>' +
+        field('followUp', 'Date', 'date', '') +
+      '</div>' +
+      (isAdmin() ? '<div class="glabel">Assigned to</div><div class="group"><div class="f"><label for="f_owner">Owner</label><select id="f_owner">' + S.team.map(function(t){ return '<option value="' + esc(t.email) + '"' + (t.email === (cur.owner || S.user.email) ? ' selected' : '') + '>' + esc(t.name) + '</option>'; }).join('') + '</select></div></div>' : '') +
+      '<div class="glabel">Notes</div><div class="group"><div class="f ta"><textarea id="f_newnote" rows="2" placeholder="Add a note…"></textarea></div>' + notesHTML() + '</div>' +
+      (isNew ? '' : '<div class="meta">Added ' + esc(cur.created || '') + (cur.updated ? ' · Updated ' + esc(ago(cur.updated)) + ' ago' : '') + '</div>') +
+      (canDelete ? '<button class="danger" id="delBtn">Delete lead</button>' : '') +
+    '</div>' +
+    '<datalist id="projList">' + Object.keys(PROJECTS).map(function(x){ return '<option value="' + esc(x) + '">'; }).join('') + '</datalist>';
+
+  $('cancelBtn').onclick = function(){ closeSheet(); };
+  $('saveBtn').onclick = function(){ saveCur(false); };
+  $('vMic').onclick = micTap;
+  var vt = $('vt'), vtTimer = null;
+  vt.addEventListener('input', function(){
+    markDirty();
+    clearTimeout(vtTimer);
+    vtTimer = setTimeout(function(){ previewInto($('vdetect'), vt.value); }, 400);
+  });
+  vt.addEventListener('blur', function(){ var t = vt.value.trim(); if (t && t.split(/\s+/).length >= 2 && !rec) applyVoice(t); });
+  vt.addEventListener('keydown', function(e){ if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); clearTimeout(vtTimer); applyVoice(vt.value); } });
+  $('stageChips').onclick = function(e){
+    var c = e.target.closest('[data-st]'); if (!c) return;
+    setStage(c.getAttribute('data-st')); markDirty();
+  };
+  $('dq').onclick = function(e){
+    var b = e.target.closest('[data-dq]'); if (!b) return;
+    var d = +b.getAttribute('data-dq'); $('f_followUp').value = d < 0 ? '' : addDays(d); markDirty();
+  };
+  var inputs = $('sheet').querySelectorAll('input,select,textarea');
+  for (var i = 0; i < inputs.length; i++) if (inputs[i].id !== 'vt') { inputs[i].addEventListener('input', markDirty); inputs[i].addEventListener('change', markDirty); }
+  $('f_name').addEventListener('input', function(){ $('sTitle').textContent = this.value.trim() || 'New lead'; });
+  if (canDelete) $('delBtn').onclick = function(){
+    var b = $('delBtn');
+    if (!b.classList.contains('armed')) { b.classList.add('armed'); b.textContent = 'Tap again to delete permanently'; setTimeout(function(){ if (b.isConnected) { b.classList.remove('armed'); b.textContent = 'Delete lead'; } }, 4000); return; }
+    b.disabled = true; b.textContent = 'Deleting…';
+    var id = cur.id, name = cur.name;
+    api('deleteLead', S.token, id).then(function(){
+      S.leads = S.leads.filter(function(l){ return l.id !== id; }); render(); closeSheet(true); toast('Deleted ' + name);
+    }).catch(function(e){ toast(e.message, true); b.disabled = false; b.textContent = 'Delete lead'; b.classList.remove('armed'); });
+  };
+}
+function markDirty(){ dirty = true; var c = $('cancelBtn'); if (c && c.getAttribute('data-armed')) { c.removeAttribute('data-armed'); c.textContent = 'Cancel'; c.classList.remove('red'); } }
+function setStage(s){
+  cur.stage = s;
+  var cs = $('stageChips').querySelectorAll('[data-st]');
+  for (var i = 0; i < cs.length; i++) cs[i].classList.toggle('on', cs[i].getAttribute('data-st') === s);
+}
+var FIELDS = ['name', 'phone', 'location', 'organization', 'project', 'config', 'budget', 'source', 'followUp', 'owner'];
+function readForm(){
+  FIELDS.forEach(function(k){ var el = $('f_' + k); if (el) cur[k] = el.value.trim(); });
+}
+function saveCur(force){
+  if (sheetKind !== 'lead' || !cur) return;
+  var b = $('saveBtn'); if (b.disabled) return;
+  if (V.on) stopMic();
+  var pendingVoice = $('vt').value.trim();
+  if (pendingVoice) applyVoice(pendingVoice);
+  readForm();
+  if (!cur.name) { toast('Add the client’s name', true); $('f_name').focus(); return; }
+  var pd = digits(cur.phone);
+  if (cur.phone && (pd.length < 10 || pd.length > 13)) { toast('Phone number looks incomplete', true); $('f_phone').focus(); return; }
+  var note = $('f_newnote').value.trim();
+  var payload = JSON.parse(JSON.stringify(cur));
+  if (note) payload.notes = (cur.notes ? cur.notes + '\n' : '') + note.split('\n').map(function(x){ return stamp() + ': ' + x; }).join('\n');
+  b.disabled = true; b.textContent = 'Saving…';
+  api('saveLead', S.token, payload, {force: !!force}).then(function(r){
+    var isNew = !cur.id;
+    replaceLead(r); render(); closeSheet(true);
+    toast((isNew ? 'Added ' : 'Saved ') + r.name + ' ✓');
+  }).catch(function(e){
+    b.disabled = false; b.textContent = 'Save';
+    var m = e.message;
+    if (m.indexOf('DUPLICATE|') === 0) {
+      var parts = m.split('|');
+      $('dupBox').innerHTML = '<div class="banner"><b>This number is already in the CRM</b><br>' + esc(parts[1]) + ' · assigned to ' + esc(parts[2]) +
+        '<div class="acts">' + (parts[3] ? '<button class="btn gray" id="dupOpen">Open existing</button>' : '') + '<button class="btn" id="dupForce">Save anyway</button></div></div>';
+      $('sheet').scrollTop = 0;
+      if (parts[3]) $('dupOpen').onclick = function(){ closeSheet(true); openLead(parts[3]); };
+      $('dupForce').onclick = function(){ saveCur(true); };
+      return;
+    }
+    toast(m, true);
+  });
+}
+
+/* ================= Voice ================= */
+var SR = window.SpeechRecognition || window.webkitSpeechRecognition, rec = null, srBlocked = false;
+var inFrame = (function(){ try { return window.self !== window.top; } catch (e) { return true; } })();
+if (inFrame) srBlocked = true; // Google's frame blocks the browser mic; there we fall back to keyboard dictation
+function platform(){
+  var ua = navigator.userAgent || '', touch = 'ontouchend' in document;
+  if (/iPhone|iPad|iPod/.test(ua) || (/Mac/.test(ua) && touch)) return 'ios';
+  if (/Android/.test(ua)) return 'android';
+  if (/Mac/.test(ua)) return 'mac';
+  if (/Win/.test(ua)) return 'win';
+  return 'other';
+}
+function liveMic(){ return !!SR && !srBlocked; }
+function micHintText(){
+  if (liveMic()) return 'Tap 🎙 and speak naturally. Pause or tap ■ when done.';
+  var p = platform();
+  if (p === 'mac') return 'Tap 🎙 then press <b>Fn Fn</b> (or the 🎤 key) and speak.';
+  if (p === 'win') return 'Tap 🎙 then press <b>Windows + H</b> and speak.';
+  if (p === 'ios' || p === 'android') return 'Tap 🎙 then the <b>🎤 on your keyboard</b> and speak.';
+  return 'Tap 🎙 and use your device’s dictation.';
+}
+var V = {on: false, target: null, base: '', fin: '', sess: null, stopReq: false, started: 0, idle: false, heard: false, denied: false, empties: 0};
+function micUI(on, msg){
+  var b = $('vMic'); if (b) { b.classList.toggle('rec', on); b.textContent = on ? '■' : '🎙'; }
+  var big = $('bigMic'); if (big) { big.classList.toggle('rec', on); big.textContent = on ? '■' : '🎙'; big.setAttribute('aria-label', on ? 'Stop' : 'Speak'); }
+  var st = $('vstatus'); if (st && msg !== null) st.textContent = msg || (on ? 'Listening… speak now' : 'Tap the mic to speak');
+}
+function micTap(){
+  var v = $('vt') || $('vbig'); if (!v) return;
+  if (V.on) { voiceStop(); return; }
+  if (!liveMic()) { v.focus(); flashHint(); return; }
+  voiceStart(v);
+}
+function voiceStart(target){
+  V.on = true; V.target = target; V.stopReq = false; V.idle = false; V.heard = false; V.denied = false; V.empties = 0;
+  V.base = target.value.trim() ? target.value.trim() + ' ' : '';
+  V.fin = ''; V.started = Date.now(); rec = true;
+  if (navigator.vibrate) { try { navigator.vibrate(10); } catch (e) {} }
+  micUI(true);
+  voiceSession();
+}
+function voiceShow(text){
+  var t = V.target; if (!t || !t.isConnected) return;
+  t.value = text; t.scrollTop = t.scrollHeight;
+  if (t.id === 'vbig') { dirty = true; voicePreview(); } else { markDirty(); previewInto($('vdetect'), text); }
+}
+function voiceSession(){
+  var r, android = platform() === 'android', sessFin = '', got = false;
+  try { r = new SR(); } catch (e) { srBlocked = true; voiceFinish(); flashHint(); return; }
+  V.sess = r;
+  r.lang = 'en-IN'; r.interimResults = true; r.maxAlternatives = 1;
+  r.continuous = !android; // Android Chrome repeats words in continuous mode, so there we listen phrase by phrase
+  r.onresult = function(e){
+    var f = '', interim = '';
+    for (var i = 0; i < e.results.length; i++) { var tx = e.results[i][0].transcript; if (e.results[i].isFinal) f += tx + ' '; else interim += tx + ' '; }
+    sessFin = f; got = true; V.heard = true; V.idle = false; V.empties = 0;
+    voiceShow((V.base + V.fin + sessFin + interim).replace(/\s+/g, ' '));
+  };
+  r.onerror = function(e){
+    var er = e && e.error;
+    if (er === 'not-allowed' || er === 'service-not-allowed') { V.denied = true; srBlocked = true; micDenied(); }
+    else if (er === 'audio-capture') { V.denied = true; micUI(false, 'No microphone found on this device'); }
+    else if (er === 'network') { V.denied = true; toast('Voice needs an internet connection', true); }
+    else if (er === 'no-speech') { V.idle = true; }
+  };
+  r.onend = function(){
+    V.fin += sessFin; sessFin = '';
+    if (!got) V.empties++;
+    var more = V.on && !V.stopReq && !V.denied && !V.idle && V.empties < 2 && Date.now() - V.started < 180000;
+    if (more) setTimeout(function(){ if (V.on && !V.stopReq) voiceSession(); else voiceFinish(); }, android ? 150 : 0);
+    else voiceFinish();
+  };
+  try { r.start(); } catch (e) { voiceFinish(); }
+}
+function voiceStop(){ V.stopReq = true; var r = V.sess; if (r) { try { r.stop(); return; } catch (e) {} } voiceFinish(); }
+function voiceFinish(){
+  if (!V.on) return;
+  V.on = false; rec = null; V.sess = null;
+  var t = V.target;
+  micUI(false, V.denied ? null : (V.heard ? 'Got it. Check below, then tap Save' : 'Didn’t catch that. Tap the mic and try again'));
+  if (!t || !t.isConnected) return;
+  var text = t.value.replace(/\s+/g, ' ').trim(); t.value = text;
+  if (t.id === 'vt') { if (V.heard && text) applyVoice(text); }
+  else voicePreview();
+}
+function stopMic(){ if (V.on) { V.stopReq = true; V.on = false; rec = null; var r = V.sess; V.sess = null; if (r) { r.onend = null; try { r.abort(); } catch (e) {} } } }
+function micDenied(){
+  var p = platform();
+  var how = p === 'ios' ? 'In Safari tap <b>aA</b> → Website Settings → Microphone → Allow.' : p === 'android' ? 'Tap the <b>🔒</b> next to the address → Permissions → Microphone → Allow.' : 'Click the <b>🔒</b> next to the address → Microphone → Allow.';
+  var st = $('vstatus') || $('vhint');
+  if (st) st.innerHTML = 'Microphone is blocked. ' + how + ' You can type meanwhile.';
+}
+function flashHint(){ var h = $('vhint') || document.querySelector('.steps'); if (!h) return; h.style.color = 'var(--blue)'; setTimeout(function(){ if (h.isConnected) h.style.color = ''; }, 2500); var v = $('vt') || $('vbig'); if (v) v.focus(); }
+
+function previewInto(el, text){
+  if (!el) return;
+  text = String(text || '').trim();
+  if (!text) { el.innerHTML = ''; return; }
+  var p = parseVoice(text), keys = Object.keys(p).filter(function(k){ return p[k]; });
+  el.innerHTML = keys.map(function(k){ return '<span>✓ ' + esc((LABELS[k] || k) + ': ' + (k === 'followUp' ? niceDate(p[k]) : p[k])) + '</span>'; }).join('');
+}
+function dictSteps(){
+  var p = platform();
+  var where = p === 'ios' ? 'the <b>🎤 at the bottom right</b> of your keyboard' : p === 'android' ? 'the <b>🎤 on your keyboard</b> (top right on Gboard)' : p === 'mac' ? '<b>Fn twice</b> (or the 🎤 key) on your keyboard' : p === 'win' ? '<b>Windows + H</b> on your keyboard' : 'your device’s dictation key';
+  return '<div class="steps"><div class="s"><span class="n">1</span><span>Tap ' + where + '</span></div>' +
+    '<div class="s"><span class="n">2</span><span>Say the client’s name, number, project, budget and next step</span></div>' +
+    '<div class="s"><span class="n">3</span><span>Check what was picked up below, then tap <b>Save</b></span></div>' +
+    (p === 'ios' ? '<div class="m" style="white-space:normal;margin-top:6px">No 🎤 on your keyboard? Settings → General → Keyboard → turn on Enable Dictation.</div>' : '') +
+    (p === 'android' ? '<div class="m" style="white-space:normal;margin-top:6px">No 🎤? In Gboard settings turn on Voice typing.</div>' : '') + '</div>';
+}
+function openVoice(){
+  cur = null; dirty = false; sheetKind = 'voice';
+  var live = liveMic();
+  $('sheet').innerHTML = '<div class="bar"><button class="link" id="vCancel">Cancel</button><h2>Voice update</h2><button class="link save" id="vSave">Save</button></div>' +
+    '<div class="body">' +
+    (live ? '<div class="vstage"><button class="bigmic" id="bigMic" aria-label="Speak">🎙</button><div class="vstatus" id="vstatus">Tap the mic to speak</div></div>' : '') +
+    '<textarea class="vbig' + (live ? ' sm' : '') + '" id="vbig" placeholder="' + (live ? 'Your words appear here. You can also type or fix them.' : 'Speak now… e.g. Rahul Sharma 98765 43210, 3 BHK in Elan Presidential, budget 4 crore, site visit Saturday') + '"></textarea>' +
+    (live ? '<div class="tip">Say it like: <b>“Rahul Sharma, 98765 43210, 3 BHK in Elan Presidential, budget 4 crore, site visit Saturday”</b></div>' : dictSteps()) +
+    '<div id="vprev"></div>' +
+    '<div class="vact"><button class="btn gray" id="vEdit">Edit details</button><button class="btn" id="vSave2">Save</button></div></div>';
+  openShade();
+  var t = $('vbig'), timer = null;
+  t.addEventListener('input', function(){ dirty = !!t.value.trim(); clearTimeout(timer); timer = setTimeout(voicePreview, 350); });
+  $('vCancel').onclick = function(){ closeSheet(true); };
+  $('vSave').onclick = voiceSave; $('vSave2').onclick = voiceSave;
+  $('vEdit').onclick = voiceEdit;
+  if (live) { $('bigMic').onclick = micTap; voiceStart(t); } else micTap();
+}
+function voiceTarget(text){ var p = parseVoice(text); return {p: p, m: findExisting(p, text)}; }
+function voicePreview(){
+  var t = $('vbig'), box = $('vprev'); if (!t || !box) return;
+  var text = t.value.trim();
+  if (!text) { box.innerHTML = ''; return; }
+  var r = voiceTarget(text), p = r.p;
+  var keys = Object.keys(p).filter(function(k){ return p[k] && !(r.m && k === 'name'); });
+  box.innerHTML = '<div class="match' + (r.m ? ' up' : '') + '">' + (r.m ? 'Updating ' + esc(r.m.name) : (p.name ? 'New lead: ' + esc(p.name) : 'Start with the client’s name')) + '</div>' +
+    (keys.length ? '<div class="prev">' + keys.map(function(k){ return '<div class="f"><label>' + esc(LABELS[k] || k) + '</label><span>' + esc(k === 'followUp' ? niceDate(p[k]) : p[k]) + '</span></div>'; }).join('') + '</div>' : '');
+}
+function voiceSave(){
+  var t = $('vbig'); if (!t) return;
+  if (V.on) stopMic();
+  var text = t.value.trim();
+  if (!text) { toast('Speak or type the update first', true); t.focus(); return; }
+  var r = voiceTarget(text), p = r.p;
+  if (!r.m && !p.name) { toast('Start with the client’s name', true); t.focus(); return; }
+  var b1 = $('vSave'), b2 = $('vSave2'); if (b2.disabled) return;
+  var payload = r.m ? JSON.parse(JSON.stringify(r.m)) : {stage: S.stages[0] || 'New Lead'};
+  Object.keys(p).forEach(function(k){ if (p[k] && !(r.m && k === 'name')) payload[k] = p[k]; });
+  payload.notes = (payload.notes ? payload.notes + '\n' : '') + stamp() + ': ' + text;
+  b1.disabled = b2.disabled = true; b2.textContent = 'Saving…';
+  api('saveLead', S.token, payload, {force: false}).then(function(res){
+    replaceLead(res); render(); closeSheet(true); toast((r.m ? 'Updated ' : 'Added ') + res.name + ' ✓');
+  }).catch(function(e){
+    b1.disabled = b2.disabled = false; b2.textContent = 'Save';
+    if (e.message.indexOf('DUPLICATE|') === 0) { voiceEdit(); saveCur(false); return; }
+    toast(e.message, true);
+  });
+}
+function voiceEdit(){
+  stopMic();
+  var t = $('vbig'), text = t ? t.value.trim() : '';
+  closeSheet(true); openLead(null);
+  if (text) { $('vt').value = text; applyVoice(text); }
+}
+function findExisting(p, text){
+  var low = ' ' + norm(text) + ' ', i, l;
+  if (p.phone) for (i = 0; i < S.leads.length; i++) if (digits(S.leads[i].phone).slice(-10) === p.phone) return S.leads[i];
+  var best = null, len = 0;
+  for (i = 0; i < S.leads.length; i++) { l = S.leads[i]; var n = norm(l.name); if (n && low.indexOf(' ' + n + ' ') >= 0 && n.length > len) { best = l; len = n.length; } }
+  if (best) return best;
+  if (p.name && p.name.split(' ').length > 1) return null;
+  var first = norm(p.name || '').split(' ')[0]; if (!first) return null;
+  var hits = S.leads.filter(function(x){ return norm(x.name).split(' ')[0] === first; });
+  return hits.length === 1 ? hits[0] : null;
+}
+var LABELS = {name:'Name', phone:'Phone', budget:'Budget', config:'Config', stage:'Stage', followUp:'Follow-up', project:'Project', location:'Lives in', organization:'Organization', source:'Source'};
+function applyVoice(text){
+  text = String(text || '').trim();
+  if (!text || !cur || sheetKind !== 'lead') return;
+  readForm();
+  var p = parseVoice(text);
+  if (!cur.id && !cur.name) {
+    var m = findExisting(p, text);
+    if (m) {
+      var keepNote = $('f_newnote').value;
+      cur = JSON.parse(JSON.stringify(m)); renderLead(); $('f_newnote').value = keepNote;
+      toast('Updating ' + m.name);
+    }
+  }
+  if (cur.id || cur.name) delete p.name;
+  var got = [];
+  Object.keys(p).forEach(function(k){
+    if (!p[k]) return;
+    if (k === 'stage') setStage(p[k]);
+    else { var el = $('f_' + k); if (el) el.value = p[k]; }
+    cur[k] = p[k]; got.push(LABELS[k] ? LABELS[k] + ': ' + (k === 'followUp' ? niceDate(p[k]) : p[k]) : k);
+  });
+  if (p.name) $('sTitle').textContent = p.name;
+  var nn = $('f_newnote'); nn.value = (nn.value.trim() ? nn.value.trim() + '\n' : '') + text;
+  $('vt').value = '';
+  $('vdetect').innerHTML = got.length ? got.map(function(g){ return '<span>✓ ' + esc(g) + '</span>'; }).join('') : '<span style="background:#f2f2f5;color:#86868b">Saved as a note</span>';
+  dirty = true;
+}
+
+/* --- voice parser (free, no AI) --- */
+var NUMW = {one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,ek:1,teen:3,char:4,chaar:4,paanch:5,dedh:1.5,derh:1.5,dhai:2.5,dhaai:2.5};
+var STOP = {};
+('budget bhk bedroom wants want looking interested lives living staying stays works working work job site visit visited call called calling number phone mobile from for ka ki ke ko ne is has said bola boli bol hai and with at in on the a an of to tomorrow today kal aaj parso follow followup up crore cr lakh lac studio penthouse villa plot office commercial negotiation negotiating booked lost not spoke talked whatsapp sent company organization organisation location ji sir madam bhai wala wali sector mein me rehta rehti').split(' ').forEach(function(w){ STOP[w] = 1; });
+var NAMESTOP = {};
+('his her he she who whose name naam number client customer buyer lead my our is was are mr mrs ms').split(' ').forEach(function(w){ NAMESTOP[w] = 1; });
+function takeName(s){
+  var ws = String(s || '').split(/\s+/).filter(Boolean), nm = [];
+  for (var wi = 0; wi < ws.length; wi++) { var w = ws[wi], lw = w.toLowerCase(); if (!/^[a-z]+$/i.test(w) || STOP[lw] || NAMESTOP[lw] || NUMW.hasOwnProperty(lw) || nm.length >= 3) break; nm.push(w); }
+  return nm.length ? titleCase(nm.join(' ').toLowerCase()) : '';
+}
+var DAYS = ['sunday','monday','tuesday','wednesday','thursday','friday','saturday'];
+var MONTHS = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+var END = '(?=\\s(?:and|works?|working|budget|wants?|looking|interested|phone|number|site|call|follow|for|he|she|hai|with|company|lives|living|from)\\b|\\s*$)';
+function parseVoice(raw){
+  var o = {}, m;
+  var low = ' ' + String(raw).toLowerCase().replace(/(\d)\.(\d)/g, '$1§$2').replace(/[,.;!?]/g, ' ').replace(/§/g, '.').replace(/\s+/g, ' ').trim() + ' ';
+  if ((m = String(raw).match(/(?:\+?91[\s-]?)?([6-9](?:[\s-]?\d){9})(?!\d)/))) o.phone = digits(m[1]);
+  var NUM = '(\\d+(?:\\.\\d+)?|' + Object.keys(NUMW).join('|') + ')';
+  function val(s){ return isNaN(s) ? NUMW[s] : +s; }
+  if ((m = low.match(new RegExp(NUM + '\\s*(?:to|-|se)\\s*' + NUM + '\\s*(crores?|cr|lakhs?|lacs?)\\b'))))
+    o.budget = val(m[1]) + '–' + val(m[2]) + (m[3].charAt(0) === 'c' ? ' Cr' : ' L');
+  else if ((m = low.match(new RegExp(NUM + '\\s*(and a half\\s*)?(crores?|cr|lakhs?|lacs?)\\b'))))
+    o.budget = (val(m[1]) + (m[2] ? 0.5 : 0)) + (m[3].charAt(0) === 'c' ? ' Cr' : ' L');
+  if ((m = low.match(/\b(\d|one|two|three|four|five|ek|teen|char|chaar)\s*(?:bhk|b h k|bedroom)/))) o.config = val(m[1]) + ' BHK';
+  else if (/\bstudio\b/.test(low)) o.config = 'Studio';
+  else if (/penthouse/.test(low)) o.config = 'Penthouse';
+  else if (/builder floor/.test(low)) o.config = 'Builder Floor';
+  else if (/\bvilla\b/.test(low)) o.config = 'Villa';
+  else if (/\bplot\b/.test(low)) o.config = 'Plot';
+  else if (/\b(office|commercial|shop|retail)\b/.test(low)) o.config = 'Commercial';
+  if (/not interested|\blost\b|dropped|cancel|band kar/.test(low)) o.stage = 'Lost';
+  else if (/\bbooked\b|booking (done|ho gay)|token (paid|done|diya|de diya)|deal (done|closed)|closed the deal/.test(low)) o.stage = 'Booked';
+  else if (/negotiat|discount|final price|bargain/.test(low)) o.stage = 'Negotiation';
+  else if (/site visit|\bvisit(ed)?\b/.test(low)) o.stage = 'Site Visit';
+  else if (/\b(called|spoke|talked|contacted|baat ho|whatsapped|sent (the )?details)\b/.test(low)) o.stage = 'Contacted';
+  var f = null;
+  var dm = low.match(new RegExp('\\b(\\d{1,2})(?:st|nd|rd|th)?\\s+(?:of\\s+)?(' + MONTHS.join('|') + ')[a-z]*\\b|\\b(' + MONTHS.join('|') + ')[a-z]*\\s+(\\d{1,2})(?:st|nd|rd|th)?\\b'));
+  if (dm) {
+    var now = new Date(), c = new Date(now.getFullYear(), MONTHS.indexOf(dm[2] || dm[3]), +(dm[1] || dm[4]));
+    if (c < new Date(now.getFullYear(), now.getMonth(), now.getDate())) c.setFullYear(c.getFullYear() + 1);
+    f = ymd(c);
+  }
+  if (!f) { for (var di = 0; di < 7; di++) if (low.indexOf(' ' + DAYS[di] + ' ') >= 0) { f = addDays((di - new Date().getDay() + 7) % 7 || 7); break; } }
+  if (!f && /day after tomorrow|\bparso\b/.test(low)) f = addDays(2);
+  if (!f && /tomorrow|\bkal\b/.test(low)) f = addDays(1);
+  if (!f && (m = low.match(/\b(?:in|after)\s+(\d+|one|two|three|four|five|six|seven|ten)\s+days?\b|\b(\d+)\s+din\b/))) f = addDays(m[1] ? val(m[1]) : +m[2]);
+  if (!f && /next week|agle hafte/.test(low)) f = addDays(7);
+  if (!f && /\btoday\b|\baaj\b/.test(low)) f = addDays(0);
+  if (f) o.followUp = f;
+  var names = Object.keys(PROJECTS);
+  outer: for (var pi = 0; pi < names.length; pi++) { var al = PROJECTS[names[pi]]; for (var ai = 0; ai < al.length; ai++) if (low.indexOf(' ' + al[ai] + ' ') >= 0) { o.project = names[pi]; break outer; } }
+  if ((m = low.match(new RegExp('\\b(?:lives in|living in|stays in|staying in|resident of|resides in|location is|location)\\s+([a-z0-9 ]+?)' + END)))) o.location = titleCase(m[1]);
+  else if ((m = low.match(/\b(sector \d+[a-z]?|[a-z]+)\s+(?:mein|me)\s+(?:rehta|rehti|rehte)\b/))) o.location = titleCase(m[1]);
+  if ((m = low.match(new RegExp('\\b(?:works at|working at|works in|working in|works with|working with|works for|job at|employed at|company name is|company is|organisation is|organization is)\\s+([a-z0-9& ]+?)' + END)))) o.organization = titleCase(m[1]);
+  var src = [[/insta/, 'Instagram'], [/referr|reference/, 'Referral'], [/walk ?in/, 'Walk-in'], [/website|google/, 'Website'], [/99acres|magicbricks|housing/, 'Property portal'], [/cold call/, 'Cold call'], [/channel partner/, 'Channel partner']];
+  for (var si = 0; si < src.length; si++) if (src[si][0].test(low)) { o.source = src[si][1]; break; }
+  var rawS = String(raw), nameOut = '', re = /(^|[^a-z])(name|naam)\s*(?:is|hai|:)?\s+([^,.;:\n]+)/ig, mm2;
+  while (!nameOut && (mm2 = re.exec(rawS))) {
+    var before = rawS.slice(0, mm2.index + mm2[1].length).toLowerCase().trim().split(/\s+/).pop() || '';
+    if (/^(company|project|organisation|organization|building|society|tower)$/.test(before)) continue;
+    nameOut = takeName(mm2[3]);
+  }
+  if (!nameOut) nameOut = takeName(rawS.replace(/^(?:\s*(?:new|add|update|client|clients|customer|buyer|lead|okay|ok|so|the|my|a|mr|mrs|ms|is)\b[\s:,-]*)+/i, '').split(/[,.;:\n]/)[0]);
+  if (nameOut) o.name = nameOut;
+  return o;
+}
+
+/* ================= Team (admin) ================= */
+function openTeam(){
+  cur = null; dirty = false; sheetKind = 'team';
+  $('sheet').innerHTML = '<div class="bar"><span style="min-width:72px"></span><h2>Team</h2><button class="link save" id="tClose">Done</button></div><div class="body">' +
+    '<div class="group" id="tl"><div class="empty">Loading…</div></div>' +
+    '<div class="glabel" id="t_head">Add a member</div><div class="group">' +
+      '<div class="f"><label for="t_name">Name</label><input id="t_name" placeholder="Full name"></div>' +
+      '<div class="f"><label for="t_email">Gmail</label><input id="t_email" type="email" placeholder="name@gmail.com" autocapitalize="off"></div>' +
+      '<div class="f"><label for="t_pin">PIN</label><input id="t_pin" inputmode="numeric" maxlength="8" placeholder="4–8 digits"></div>' +
+      '<div class="f"><label for="t_role">Role</label><select id="t_role"><option value="member">Member</option><option value="admin">Admin</option></select></div>' +
+    '</div><button class="btn full" id="t_save">Add member</button>' +
+    '<p class="meta" style="margin-top:12px">Members sign in with their Gmail and PIN and only see their own leads. Tap a person to edit.</p></div>';
+  openShade();
+  $('tClose').onclick = function(){ closeSheet(true); };
+  $('t_save').onclick = saveMemberUI;
+  $('t_pin').onkeydown = function(e){ if (e.key === 'Enter') saveMemberUI(); };
+  api('listTeam', S.token).then(renderTeam).catch(function(e){ $('tl').innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; });
+}
+function renderTeam(list){
+  S.team = list.map(function(t){ return {name: t.name, email: t.email}; });
+  var counts = {}; S.leads.forEach(function(l){ counts[l.owner] = (counts[l.owner] || 0) + 1; });
+  $('tl').innerHTML = list.map(function(t){
+    var me = t.email === S.user.email;
+    return '<div class="trow"><div class="av">' + esc(initials(t.name)) + '</div><div class="grow" data-edit="' + esc(t.email) + '"><b>' + esc(t.name) + (me ? ' (you)' : '') + '</b><div class="m">' + esc(t.email) + ' · ' + (t.role === 'admin' ? 'Admin' : 'Member') + ' · PIN ' + esc(t.pin) + ' · ' + (counts[t.email] || 0) + ' leads</div></div>' +
+      (me ? '' : '<button class="x" data-del="' + esc(t.email) + '">Remove</button>') + '</div>';
+  }).join('') || '<div class="empty">No members</div>';
+  $('tl').onclick = function(e){
+    var del = e.target.closest('[data-del]'), ed = e.target.closest('[data-edit]');
+    if (del) {
+      if (!del.classList.contains('armed')) { del.classList.add('armed'); del.textContent = 'Confirm'; return; }
+      del.disabled = true;
+      api('removeMember', S.token, del.getAttribute('data-del')).then(function(l){ renderTeam(l); toast('Removed'); load().catch(function(){}); })
+        .catch(function(er){ toast(er.message, true); del.disabled = false; });
+      return;
+    }
+    if (ed) {
+      var t = list.filter(function(x){ return x.email === ed.getAttribute('data-edit'); })[0];
+      $('t_name').value = t.name; $('t_email').value = t.email; $('t_pin').value = t.pin; $('t_role').value = t.role;
+      $('t_head').textContent = 'Edit ' + t.name; $('t_save').textContent = 'Save changes';
+      $('t_name').focus();
+    }
+  };
+}
+function saveMemberUI(){
+  var b = $('t_save'); if (b.disabled) return;
+  var m = {name: $('t_name').value.trim(), email: $('t_email').value.trim(), pin: $('t_pin').value.trim(), role: $('t_role').value};
+  if (!m.name || !m.email || !m.pin) { toast('Fill in name, Gmail and PIN', true); return; }
+  b.disabled = true; var label = b.textContent; b.textContent = 'Saving…';
+  api('saveMember', S.token, m).then(function(l){
+    renderTeam(l);
+    ['t_name', 't_email', 't_pin'].forEach(function(i){ $(i).value = ''; });
+    $('t_role').value = 'member'; $('t_head').textContent = 'Add a member'; label = 'Add member';
+    toast('Saved ' + m.name + ' ✓'); load().catch(function(){});
+  }).catch(function(e){ toast(e.message, true); }).then(function(){ b.disabled = false; b.textContent = label; });
+}
+
+/* ================= Wire up ================= */
+var segs = document.querySelectorAll('.seg button');
+for (var si0 = 0; si0 < segs.length; si0++) segs[si0].onclick = function(){ setView(this.getAttribute('data-v')); };
+var qTimer = null;
+$('q').oninput = function(e){ clearTimeout(qTimer); var v = e.target.value; qTimer = setTimeout(function(){ S.q = v; render(); }, 120); };
+$('ownerF').onchange = function(e){ S.owner = e.target.value; render(); };
+$('refresh').onclick = function(){ load().then(function(){ toast('Up to date'); }).catch(function(e){ toast(e.message, true); }); };
+$('teamBtn').onclick = openTeam;
+$('fabAdd').onclick = function(){ openLead(null); };
+$('fabMic').onclick = openVoice;
+document.addEventListener('keydown', function(e){
+  var typing = /INPUT|TEXTAREA|SELECT/.test((e.target && e.target.tagName) || '');
+  if (e.key === 'Escape' && sheetKind) { closeSheet(); return; }
+  if ((e.metaKey || e.ctrlKey) && e.key === 'Enter' && sheetKind) { e.preventDefault(); if (sheetKind === 'lead') saveCur(false); else if (sheetKind === 'voice') voiceSave(); return; }
+  if (typing || sheetKind || !S.token) return;
+  if (e.key === 'n' || e.key === 'N') { e.preventDefault(); openLead(null); }
+  else if (e.key === '/') { e.preventDefault(); $('q').focus(); }
+});
+document.addEventListener('visibilitychange', function(){ if (!document.hidden && S.token && !sheetKind) load().catch(function(){}); });
+setInterval(function(){ if (!document.hidden && S.token && !sheetKind && !dragging && !pending) load().catch(function(){}); }, 90000);
+boot();
+</script>
+</body>
+</html>
