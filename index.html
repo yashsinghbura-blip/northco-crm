@@ -218,22 +218,23 @@ select.pill{border:0;background:var(--fill);border-radius:10px;padding:8px 8px;f
 <script>
 /* ================= Settings you can edit ================= */
 var PROJECTS = {
-  'Elan The Presidential': ['elan', 'presidential'],
-  'Godrej Meridien': ['godrej', 'meridien', 'meridian'],
-  'Sobha City': ['sobha city', 'suba city'],
-  'Sobha Aranya': ['aranya'],
-  'Experion Windchants': ['windchants', 'windchant'],
-  'Experion 88A': ['experion 88a', '88a'],
-  'Oryza': ['oryza', 'origen'],
-  'Krisumi Waterfall': ['krisumi'],
+  'Elan The Presidential': ['elan', 'elaan', 'alan presidential', 'ilan', 'presidential'],
+  'Godrej Meridien': ['meridien', 'meridian', 'gojij', 'godrej meridien', 'godrej meridian', 'godrage meridian', 'medicine'],
+  'Godrej Vriksha': ['vriksha', 'vrikshya', 'vriksh', 'godrej vriksha', 'vriksa'],
+  'Sobha City': ['sobha city', 'suba city', 'shobha city', 'soba city', 'sova city', 'shobha'],
+  'Sobha Aranya': ['aranya', 'arnya', 'aranyaa', 'karma lakelands'],
+  'Experion Windchants': ['windchants', 'windchant', 'wind chants', 'wind chant', 'vinchant', 'vinchants', 'wind chance'],
+  'Experion 88A': ['experion 88a', 'experian 88a', 'experience 88a', '88a', '88 a'],
+  'Oryza': ['oryza', 'oriza', 'origen', 'origin group'],
+  'Krisumi Waterfall': ['krisumi', 'chrysumi', 'crisumi', 'krishumi', 'kris umi'],
   'Max Estates': ['max estate', 'max estates'],
-  'Conscient': ['conscient'],
-  'Adani 36A': ['adani'],
-  'Ashiana Amarah': ['ashiana', 'amarah'],
-  'Belaperla': ['belaperla', 'bella perla'],
-  'Vatika Sovereign Next': ['sovereign', 'vatika'],
-  'DLF Camellias': ['camellias'],
-  'L&T Realty': ['l&t', 'l and t', 'lnt']
+  'Conscient': ['conscient', 'conscience', 'con scient'],
+  'Adani 36A': ['adani', 'adaani', 'a dani'],
+  'Ashiana Amarah': ['ashiana', 'ashiyana', 'amarah', 'amara'],
+  'Belaperla': ['belaperla', 'bella perla', 'bela perla', 'bellaperla', 'bella pearl'],
+  'Vatika Sovereign Next': ['sovereign', 'vatika', 'vatica', 'watika'],
+  'DLF Camellias': ['camellias', 'camellia', 'kamelias', 'camelias'],
+  'L&T Realty': ['l&t', 'l and t', 'lnt', 'l n t', 'l & t']
 };
 var CONFIGS = ['', 'Studio', '1 BHK', '2 BHK', '3 BHK', '4 BHK', '5 BHK', 'Penthouse', 'Villa', 'Plot', 'Builder Floor', 'Commercial'];
 var SOURCES = ['', 'Instagram', 'Referral', 'Walk-in', 'Website', 'Property portal', 'Cold call', 'Channel partner', 'Other'];
@@ -708,13 +709,13 @@ function voiceSession(){
   var r, android = platform() === 'android', sessFin = '', got = false;
   try { r = new SR(); } catch (e) { srBlocked = true; voiceFinish(); flashHint(); return; }
   V.sess = r;
-  r.lang = 'en-IN'; r.interimResults = true; r.maxAlternatives = 1;
+  r.lang = 'en-IN'; r.interimResults = true; r.maxAlternatives = 5;
   r.continuous = !android; // Android Chrome repeats words in continuous mode, so there we listen phrase by phrase
   r.onresult = function(e){
     var f = '', interim = '';
-    for (var i = 0; i < e.results.length; i++) { var tx = e.results[i][0].transcript; if (e.results[i].isFinal) f += tx + ' '; else interim += tx + ' '; }
-    sessFin = f; got = true; V.heard = true; V.idle = false; V.empties = 0;
-    voiceShow((V.base + V.fin + sessFin + interim).replace(/\s+/g, ' '));
+    for (var i = 0; i < e.results.length; i++) { var tx = e.results[i].isFinal ? bestAlt(e.results[i]) : e.results[i][0].transcript; if (e.results[i].isFinal) f += tx + ' '; else interim += tx + ' '; }
+    sessFin = fixHeard(f); got = true; V.heard = true; V.idle = false; V.empties = 0;
+    voiceShow((V.base + V.fin + sessFin + fixHeard(interim)).replace(/\s+/g, ' '));
   };
   r.onerror = function(e){
     var er = e && e.error;
@@ -863,20 +864,54 @@ function applyVoice(text){
 }
 
 /* --- voice parser (free, no AI) --- */
-var NUMW = {one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,ek:1,teen:3,char:4,chaar:4,paanch:5,dedh:1.5,derh:1.5,dhai:2.5,dhaai:2.5};
+var NUMW = {do:2,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,ek:1,teen:3,char:4,chaar:4,paanch:5,dedh:1.5,derh:1.5,dhai:2.5,dhaai:2.5};
 var STOP = {};
 ('budget bhk bedroom wants want looking interested lives living staying stays works working work job site visit visited call called calling number phone mobile from for ka ki ke ko ne is has said bola boli bol hai and with at in on the a an of to tomorrow today kal aaj parso follow followup up crore cr lakh lac studio penthouse villa plot office commercial negotiation negotiating booked lost not spoke talked whatsapp sent company organization organisation location ji sir madam bhai wala wali sector mein me rehta rehti').split(' ').forEach(function(w){ STOP[w] = 1; });
 var NAMESTOP = {};
 ('his her he she who whose name naam number client customer buyer lead my our is was are mr mrs ms').split(' ').forEach(function(w){ NAMESTOP[w] = 1; });
+function startsAlias(rest){
+  rest = ' ' + rest.replace(/[,.;:!?]/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
+  for (var n in PROJECTS) for (var i = 0; i < PROJECTS[n].length; i++) if (rest.indexOf(' ' + PROJECTS[n][i] + ' ') === 0) return true;
+  return false;
+}
 function takeName(s){
   var ws = String(s || '').split(/\s+/).filter(Boolean), nm = [];
-  for (var wi = 0; wi < ws.length; wi++) { var w = ws[wi], lw = w.toLowerCase(); if (!/^[a-z]+$/i.test(w) || STOP[lw] || NAMESTOP[lw] || NUMW.hasOwnProperty(lw) || nm.length >= 3) break; nm.push(w); }
+  for (var wi = 0; wi < ws.length; wi++) { var w = ws[wi], lw = w.toLowerCase(); if (!/^[a-z]+$/i.test(w) || STOP[lw] || NAMESTOP[lw] || NUMW.hasOwnProperty(lw) || nm.length >= 3 || startsAlias(ws.slice(wi).join(' ').toLowerCase())) break; nm.push(w); }
   return nm.length ? titleCase(nm.join(' ').toLowerCase()) : '';
+}
+/* --- Indian-accent helpers: fix common mishearings, pick the best of the engine's guesses --- */
+var DW = {zero:'0', oh:'0', one:'1', two:'2', three:'3', four:'4', five:'5', six:'6', seven:'7', eight:'8', nine:'9'};
+var DIG = '(?:zero|oh|one|two|three|four|five|six|seven|eight|nine|\\d)';
+function fixHeard(t){
+  var s = String(t || '');
+  s = s.replace(/\b(double|triple)\s+(\d|zero|oh|one|two|three|four|five|six|seven|eight|nine)\b/gi, function(m, k, d){ d = DW[d.toLowerCase()] || d; return k.toLowerCase() === 'double' ? d + ' ' + d : d + ' ' + d + ' ' + d; });
+  s = s.replace(new RegExp('\\b(?:' + DIG + '[\\s-]+){2,}' + DIG + '\\b(?![\\s-]*(?:bhk|b h k|b\\.h\\.k|crore|crores|cr|core|karod|lakh|lakhs|lac|lack))', 'gi'), function(m){ return m.split(/[\s-]+/).map(function(w){ return DW[w.toLowerCase()] || w; }).join(''); });
+  s = s.replace(/(\d|\b(?:one|two|three|four|five|six|seven|eight|nine|ten|do|dedh|dhai)\b)\s*(?:crores?|core|cores|crow|crows|karod|karor|karore|corer|krore)\b/gi, '$1 crore');
+  s = s.replace(/(\d)\s*(?:lakhs?|lacs?|lack|lacks|luck|lucks|lak|laakh)\b/gi, '$1 lakh');
+  s = s.replace(/\b(?:to|too)\s+(?=(?:b\.?\s?h\.?\s?k|bhk|vhk)\b)/gi, '2 ').replace(/\bfor\s+(?=(?:b\.?\s?h\.?\s?k|bhk|vhk)\b)/gi, '4 ');
+  s = s.replace(/\b(?:b\.?\s?h\.?\s?k\.?|vhk|bhks|bhkk)(?=[\s,.;!?]|$)/gi, 'BHK');
+  s = s.replace(/\b(?:sight|side|cite|site)\s+(?:visit|visits|wizard|wisit|visited)\b/gi, function(m){ return /visited$/i.test(m) ? 'site visited' : 'site visit'; });
+  return s;
+}
+function altScore(t, conf){
+  var low = ' ' + fixHeard(t).toLowerCase().replace(/[,.;!?]/g, ' ').replace(/\s+/g, ' ') + ' ', s = conf || 0;
+  Object.keys(PROJECTS).forEach(function(n){ PROJECTS[n].forEach(function(a){ if (low.indexOf(' ' + a + ' ') >= 0) s += 2; }); });
+  if (/\d(\.\d+)?\s*(crore|lakh)\b/.test(low)) s += 1.5;
+  if (/\d\s*bhk\b/.test(low)) s += 1.5;
+  if (/[6-9]\d{9}/.test(low.replace(/\s/g, ''))) s += 1;
+  if (/site visit|negotiat|booked|follow|tomorrow|kal\b/.test(low)) s += 0.5;
+  return s;
+}
+function bestAlt(res){
+  var best = res[0] && res[0].transcript || '', bs = -1;
+  for (var k = 0; k < res.length; k++) { var a = res[k]; if (!a || !a.transcript) continue; var sc = altScore(a.transcript, (a.confidence || 0) + (k === 0 ? 0.3 : 0)); if (sc > bs) { bs = sc; best = a.transcript; } }
+  return best;
 }
 var DAYS = ['sunday','monday','tuesday','wednesday','thursday','friday','saturday'];
 var MONTHS = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
 var END = '(?=\\s(?:and|works?|working|budget|wants?|looking|interested|phone|number|site|call|follow|for|he|she|hai|with|company|lives|living|from)\\b|\\s*$)';
 function parseVoice(raw){
+  raw = fixHeard(raw);
   var o = {}, m;
   var low = ' ' + String(raw).toLowerCase().replace(/(\d)\.(\d)/g, '$1§$2').replace(/[,.;!?]/g, ' ').replace(/§/g, '.').replace(/\s+/g, ' ').trim() + ' ';
   if ((m = String(raw).match(/(?:\+?91[\s-]?)?([6-9](?:[\s-]?\d){9})(?!\d)/))) o.phone = digits(m[1]);
@@ -886,7 +921,7 @@ function parseVoice(raw){
     o.budget = val(m[1]) + '–' + val(m[2]) + (m[3].charAt(0) === 'c' ? ' Cr' : ' L');
   else if ((m = low.match(new RegExp(NUM + '\\s*(and a half\\s*)?(crores?|cr|lakhs?|lacs?)\\b'))))
     o.budget = (val(m[1]) + (m[2] ? 0.5 : 0)) + (m[3].charAt(0) === 'c' ? ' Cr' : ' L');
-  if ((m = low.match(/\b(\d|one|two|three|four|five|ek|teen|char|chaar)\s*(?:bhk|b h k|bedroom)/))) o.config = val(m[1]) + ' BHK';
+  if ((m = low.match(/\b(\d|one|two|three|four|five|ek|do|teen|char|chaar)\s*(?:bhk|b h k|bedroom)/))) o.config = val(m[1]) + ' BHK';
   else if (/\bstudio\b/.test(low)) o.config = 'Studio';
   else if (/penthouse/.test(low)) o.config = 'Penthouse';
   else if (/builder floor/.test(low)) o.config = 'Builder Floor';
